@@ -29,7 +29,7 @@ function baglan() {
     .catch(e => { console.log('Bağlanamadı @' + ad + ':', e.message); tekrarDene(); });
 }
 const kim = d => ({
-  uniqueId: d.user?.uniqueId || d.uniqueId,
+  uniqueId: d.user?.displayId || d.user?.uniqueId || d.uniqueId,
   nickname: d.user?.nickname || d.nickname
 });
 
@@ -38,15 +38,15 @@ function olaylar(tiktok) {
     const g = {
       ...kim(d),
       giftId: Number(d.giftId),
-      giftName: d.giftDetails?.giftName || d.extendedGiftInfo?.name || d.giftName || '',
-      giftType: d.giftDetails?.giftType ?? d.giftType,
+      giftName: d.gift?.name || d.giftDetails?.giftName || d.extendedGiftInfo?.name || d.giftName || '',
+      giftType: d.gift?.type ?? d.giftDetails?.giftType ?? d.giftType,
       repeatCount: d.repeatCount,
       repeatEnd: !!d.repeatEnd
     };
-    if (g.giftType !== 1 || g.repeatEnd) console.log('HEDİYE', g.giftId, g.giftName, 'x' + g.repeatCount);
+    if (g.giftType !== 1 || g.repeatEnd) console.log('HEDİYE', g.giftId, g.giftName || '(adı yok)', 'x' + g.repeatCount);
     io.emit('gift', g);
   });
-  tiktok.on(WebcastEvent.LIKE, d => io.emit('like', { ...kim(d), likeCount: d.likeCount }));
+  tiktok.on(WebcastEvent.LIKE, d => io.emit('like', { ...kim(d), likeCount: d.likeCount || d.count }));
   tiktok.on(WebcastEvent.FOLLOW, d => io.emit('follow', kim(d)));
   tiktok.on('disconnected', () => { console.log('Bağlantı koptu'); tekrarDene(); });
   tiktok.on('error', e => console.log('Hata:', e?.info || e?.message || e));
