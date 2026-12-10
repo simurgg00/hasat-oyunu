@@ -96,6 +96,7 @@ body{display:flex;align-items:center;justify-content:center}
     <circle r="42" fill="none" stroke="#222" stroke-width="11"/><circle r="42" fill="none" stroke="#555" stroke-width="5"/>
     <path d="M-40 4 L-10 4 L-6 14 L6 14 L10 4 L40 4" stroke="#222" stroke-width="9" fill="none" stroke-linejoin="round"/>
     <circle r="11" fill="#e8611a" stroke="#222" stroke-width="4"/><rect x="-4" y="-48" width="8" height="10" rx="2" fill="#ff3b30"/></g></svg>
+  <div id="cagri" class="t" style="position:absolute;left:0;right:0;bottom:9cqh;text-align:center;font-size:5cqw;line-height:1.25;pointer-events:none">👍 BEĞEN,<br>BİÇERDÖVERİN TARLAYA GELSİN! 🚜</div>
   <button id="mod">🤖 OTOMATİK</button>
   <div id="afis"><div class="b1 t" id="afis1"></div><div class="b2 t" id="afis2"></div></div>
   <button id="ayarbtn" title="Test">⚙</button>
@@ -118,6 +119,11 @@ const AYAR = {
   TURBO_SN: 10,           // turbo süresi (her hediye ekler)
   MOTOR_DUR_SN: 3,
   MOTOR_MAX_SN: 20,
+  BICAK_SN: 15,         // bıçak uzatma/kısaltma süresi (her hediye ekler)
+  BICAK_MAX_SN: 60,     // bıçak süresi en fazla
+  MINI_SN: 8,           // beğenenin küçük biçerdöveri kaç saniye kalır
+  MINI_MAX: 10,         // aynı anda en fazla kaç küçük biçerdöver
+  MINI_KARE: 3,         // her küçük biçerdöver en fazla kaç kare biçer (1 kare ≈ 434 ekin)
   KORUMA_SN: 10,        // motor durma süresi (her hediye ekler)
   DEPO_KAPASITE: 200000,  // depo kaç ekinde dolar
   BOSALTMA_SN: 4,         // depo boşaltma süresi
@@ -151,16 +157,16 @@ const HEDIYELER = [
   // SOL — biçerdöverin İŞİNİ ZORLAŞTIRAN taraf
   {taraf:'sol', tur:'takip',  etiket:'TAKİP',  deger:'+500',  ikon:'➕', etki:{ekin:+500}},
   {taraf:'sol', isimler:['rose','gül'], id:5655, resim:RES.gul,                    deger:'+5000',        ikon:'🌹', etki:{ekin:+5000}},
-  {taraf:'sol', isimler:['ice cream cone','dondurma','dondurma külahı'], resim:RES.dondurma,     deger:'MOTOR DUR',    kirmizi:true, ikon:'🍦', etki:{motor:true}},
-  {taraf:'sol', isimler:['coffee','tea','çay','türk kahvesi'], resim:RES.kahve,            deger:'BIÇAK KISALT', kirmizi:true, ikon:'☕', etki:{bicak:-1}},
+  {taraf:'sol', isimler:['ice cream cone','dondurma','dondurma külahı'], resim:RES.dondurma,     deger:'MOTOR DUR',    ikon:'🍦', etki:{motor:true}},
+  {taraf:'sol', isimler:['coffee','tea','çay','türk kahvesi'], resim:RES.kahve,            deger:'BIÇAK KISALT', ikon:'☕', etki:{bicak:-1}},
   {taraf:'sol', isimler:['heart me','heart','kalp'], resim:RES.kalp,       deger:'+12 BİN',      ikon:'❤️', etki:{ekin:+12000}},
   {taraf:'sol', isimler:['bouquet','flower bouquet','buket'], resim:RES.buket, deger:'+25 BİN',   ikon:'💐', etki:{ekin:+25000}},
   {taraf:'sol', isimler:['star','yıldız','küçük yıldız','little star'], resim:RES.yildiz,                 deger:'−1 WIN',       ikon:'⭐', etki:{win:-1}},
   // SAĞ — biçerdövere YARDIM EDEN taraf
   {taraf:'sag', tur:'begeni', etiket:AYAR.BEGENI_ADIM+' BEĞENİ', deger:'−500', ikon:'👍', etki:{ekin:-500}},
   {taraf:'sag', isimler:['tiktok'], id:5269, resim:RES.tiktok,                        deger:'−5000',        ikon:'🎵', etki:{ekin:-5000}},
-  {taraf:'sag', isimler:['gg'], resim:RES.gg,                            deger:'TURBO',        kirmizi:true, ikon:'🚀', etki:{turbo:true}},
-  {taraf:'sag', isimler:['finger heart','parmak kalp'], resim:RES.parmakkalp,    deger:'BIÇAK UZAT',   kirmizi:true, ikon:'🫰', etki:{bicak:+1}},
+  {taraf:'sag', isimler:['gg'], resim:RES.gg,                            deger:'TURBO',        ikon:'🚀', etki:{turbo:true}},
+  {taraf:'sag', isimler:['finger heart','parmak kalp'], resim:RES.parmakkalp,    deger:'BIÇAK UZAT',   ikon:'🫰', etki:{bicak:+1}},
   {taraf:'sag', isimler:['rosa'], resim:RES.rosa,                          deger:'−12 BİN',      ikon:'🥀', etki:{ekin:-12000}},
   {taraf:'sag', isimler:['perfume','parfüm'], resim:RES.parfum,              deger:'−25 BİN',      ikon:'🧴', etki:{ekin:-25000}},
   {taraf:'sag', isimler:['teddy bear','ayıcık','mishka bear'], resim:RES.ayi,           deger:'+1 WIN',       ikon:'🧸', etki:{win:+1}},
@@ -225,7 +231,7 @@ for (let k=0;k<14;k++){
 /* ---------- Durum ---------- */
 const D = {
   U: N, acc: 0, win: 0, depo: 0,
-  turbo: 0, motor: 0, bosalt: 0, bicak: 0, v: 0,
+  turbo: 0, motor: 0, bosalt: 0, bicak: 0, bicakSn: 0, v: 0,
   afis: 0, afisSonra: null, begeniBirikim: 0, gk: AYAR.TOPLAM_EKIN, sars: 0, serit: 0, kesti: 0
 };
 const T = {x:0, y:-2, a:Math.PI/2};
@@ -401,10 +407,74 @@ function otoPilot(dt){
   return Math.max(-1, Math.min(1, fark*2.6));
 }
 
+/* ---------- Beğenenlerin küçük biçerdöverleri ---------- */
+const miniler = [];
+const MINI_RENK = [[46,134,222],[232,65,60],[142,68,173],[39,174,96],[255,105,180],[0,184,196]];
+let miniSira = 0;
+function miniGeldi(kim){
+  const ad = String(kim||'Biri');
+  const eski = miniler.find(m=>m.ad===ad);
+  if (eski){ eski.t = AYAR.MINI_SN; return; }
+  if (miniler.length >= AYAR.MINI_MAX) return;
+  // kamerada görünsün diye büyük biçerdöverin önünde, yanlarda doğar
+  const on = 4 + Math.random()*7, yan = (miniSira%2 ? 1 : -1)*(2.8 + Math.random()*1.5), c=Math.cos(T.a), n=Math.sin(T.a);
+  const ic = v => Math.max(.6, Math.min(G-.6, v));
+  miniler.push({ad, x:ic(T.x+c*on-n*yan), y:ic(T.y+n*on+c*yan), a:T.a+(Math.random()-.5)*.7,
+    t:AYAR.MINI_SN, kare:AYAR.MINI_KARE, ara:.8, renk:MINI_RENK[miniSira++%MINI_RENK.length]});
+}
+function miniGuncelle(dt){
+  if (D.afis>0) return;
+  for (let k=miniler.length-1;k>=0;k--){
+    const m=miniler[k]; m.t-=dt; m.ara-=dt;
+    if (m.t<=0){ miniler.splice(k,1); continue; }
+    m.x+=Math.cos(m.a)*1.4*dt; m.y+=Math.sin(m.a)*1.4*dt;
+    if (m.x<.5 || m.x>G-.5){ m.a=Math.PI-m.a; m.x=Math.max(.5,Math.min(G-.5,m.x)); }
+    if (m.y<.5 || m.y>G-.5){ m.a=-m.a; m.y=Math.max(.5,Math.min(G-.5,m.y)); }
+    if (m.kare>0 && m.ara<=0){
+      const i=Math.floor(m.x+Math.cos(m.a)*.8), j=Math.floor(m.y+Math.sin(m.a)*.8);
+      if (i>=0&&j>=0&&i<G&&j<G && kareKes(j*G+i, 1, true)){ m.kare--; m.ara=1.5; }
+    }
+  }
+}
+function miniCiz(){
+  const sirali = miniler.slice().sort((a,b)=>Math.hypot(b.x-cpx,b.y-cpy)-Math.hypot(a.x-cpx,a.y-cpy));
+  for (const m of sirali){
+    const c=Math.cos(m.a), s=Math.sin(m.a);
+    const N4 = [[c,s],[-c,-s],[-s,c],[s,-c]];
+    const kutu = (x0,x1,y0,y1,z0,z1,rgb) => {
+      const P = (x,y)=>[m.x+c*x-s*y, m.y+s*x+c*y];
+      const k = [P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)];
+      const yan = [[1,2],[3,0],[2,3],[0,1]];
+      for (let f=0;f<4;f++){
+        const [a,b]=yan[f], mx=(k[a][0]+k[b][0])/2, my=(k[a][1]+k[b][1])/2;
+        if ((cpx-mx)*N4[f][0]+(cpy-my)*N4[f][1] <= 0) continue;
+        qset(0,k[a][0],k[a][1],z0); qset(1,k[b][0],k[b][1],z0); qset(2,k[b][0],k[b][1],z1); qset(3,k[a][0],k[a][1],z1);
+        qciz(renkStr(rgb, f<2 ? .75 : .65));
+      }
+      for (let n=0;n<4;n++) qset(n,k[n][0],k[n][1],z1);
+      qciz(renkStr(rgb,1));
+    };
+    const L=[28,28,30];
+    kutu(-.55,-.25,-.45,-.28,0,.4,L); kutu(-.55,-.25,.28,.45,0,.4,L);
+    kutu(.15,.55,-.5,-.3,0,.55,L); kutu(.15,.55,.3,.5,0,.55,L);
+    kutu(-.6,.5,-.32,.32,.35,.95,m.renk);
+    kutu(0,.45,-.28,.28,.95,1.4,[160,220,250]);
+    kutu(-.02,.48,-.3,.3,1.4,1.48,m.renk);
+    kutu(.62,.95,-.6,.6,.45,.75,[255,200,60]);
+    const a=proj(m.x,m.y,2.1);
+    if (a){
+      const boyut=Math.max(18, Math.min(30, a[2]*.45)), yazi=[...m.ad].slice(0,14).join('');
+      ctx.font=`700 ${boyut}px Arial,sans-serif`; ctx.textAlign='center';
+      ctx.lineWidth=boyut*.22; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(yazi,a[0],a[1]);
+      ctx.fillStyle='#fff'; ctx.fillText(yazi,a[0],a[1]);
+    }
+  }
+}
+
 /* ---------- Güncelle ---------- */
 function guncelle(dt){
   simdi += dt;
-  D.turbo=Math.max(0,D.turbo-dt); if (D.motor>0){ D.motor=Math.max(0,D.motor-dt); if (D.motor===0) D.koruma=AYAR.KORUMA_SN; } else D.koruma=Math.max(0,(D.koruma||0)-dt); D.kesti=Math.max(0,D.kesti-dt); D.sars=Math.max(0,D.sars-dt);
+  D.turbo=Math.max(0,D.turbo-dt); if (D.bicakSn>0){ D.bicakSn=Math.max(0,D.bicakSn-dt); if (D.bicakSn===0) D.bicak=0; } if (D.motor>0){ D.motor=Math.max(0,D.motor-dt); if (D.motor===0) D.koruma=AYAR.KORUMA_SN; } else D.koruma=Math.max(0,(D.koruma||0)-dt); D.kesti=Math.max(0,D.kesti-dt); D.sars=Math.max(0,D.sars-dt);
   if (D.bosalt>0){ D.bosalt-=dt; D.depo = Math.max(0, D.depo - AYAR.DEPO_KAPASITE*dt/AYAR.BOSALTMA_SN); if (D.bosalt<=0){ D.bosalt=0; D.depo=0; } }
   if (D.afis>0){ D.afis-=dt; if (D.afis<=0){ D.afis=0; afisGizle(); const f=D.afisSonra; D.afisSonra=null; if (f) f(); } }
 
@@ -426,6 +496,7 @@ function guncelle(dt){
   T.x += Math.cos(T.a)*D.v*dt; T.y += Math.sin(T.a)*D.v*dt;
   T.x = Math.max(-2.8, Math.min(G+2.8, T.x)); T.y = Math.max(-2.8, Math.min(G+2.8, T.y));
   if (D.v>0.3 && D.afis<=0) bicerdoverKes();
+  miniGuncelle(dt);
 
   if (D.U===0 && D.afis<=0) tarlaBitti();
 
@@ -505,6 +576,7 @@ function ciz(){
   for (const k of gorunur) k<N ? kareCiz(k) : susCiz(sus[k-N]);
 
   traktorCiz();
+  miniCiz();
   parcaCiz();
 
   // açık hava: sis ve renk filtresi yok, sadece çok hafif köşe karartması
@@ -715,7 +787,7 @@ function hudGuncelle(){
   if (D.koruma>0) r.push(`<span class="rozet bos">🛡️ KORUMA ${Math.ceil(D.koruma)}s</span>`);
   if (D.motor>0) r.push(`<span class="rozet dur">🛑 MOTOR DURDU ${Math.ceil(D.motor)}s</span>`);
   if (D.bosalt>0) r.push(`<span class="rozet bos">🚛 BOŞALTILIYOR</span>`);
-  if (D.bicak!==0) r.push(`<span class="rozet bic">🔪 BIÇAK ${D.bicak>0?'+':''}${D.bicak}</span>`);
+  if (D.bicak!==0) r.push(`<span class="rozet bic">⚙️ BIÇAK ${D.bicak>0?'+':''}${D.bicak} · ${Math.ceil(D.bicakSn)}s</span>`);
   $('durumlar').innerHTML = r.join('');
   $('dirg').setAttribute('transform', `rotate(${girdi*100})`);
 }
@@ -829,7 +901,7 @@ function tarlaBitti(){
 }
 function yeniTarla(){
   hal.fill(0); boy.fill(0); ban.fill(0);
-  D.U=N; D.acc=0; D.depo=0; D.bicak=0; D.turbo=0; D.motor=0; D.koruma=0; D.bosalt=0; D.v=0;
+  D.U=N; D.acc=0; miniler.length=0; D.depo=0; D.bicak=0; D.bicakSn=0; D.turbo=0; D.motor=0; D.koruma=0; D.bosalt=0; D.v=0;
   OTO.mod='serit'; OTO.x=seritGenis()/2; OTO.yon=1; OTO.hedef=-1;
   T.x=OTO.x; T.y=-2.2; T.a=Math.PI/2; cam.x=T.x; cam.y=T.y; cam.a=T.a;
   for (const g of bekleyen.splice(0)) etkiUygula(...g);
@@ -856,7 +928,7 @@ function etkiUygula(hd, kim, adet){
   }
   if (e.motor){ if (D.koruma>0) bildir(`🛡️ Motor korumada (${Math.ceil(D.koruma)}s)`); else { D.motor = Math.min(AYAR.MOTOR_MAX_SN, D.motor + AYAR.MOTOR_DUR_SN*adet); D.sars=0.4; bildir(`${ad} ${hd.ikon} motoru durdurdu!`, tur); ucur('MOTOR DUR!', tur); } }
   if (e.turbo){ D.turbo += AYAR.TURBO_SN*adet; D.motor = 0; D.koruma = Math.min(AYAR.MOTOR_MAX_SN, (D.koruma||0) + AYAR.TURBO_SN*adet); bildir(`${ad} ${hd.ikon} TURBO açtı!`, tur); ucur('TURBO!', tur); }
-  if (e.bicak){ D.bicak = Math.max(-2, Math.min(4, D.bicak + e.bicak*adet)); bildir(`${ad} ${hd.ikon} bıçağı ${e.bicak>0?'uzattı':'kısalttı'}`, tur); ucur(e.bicak>0?'BIÇAK UZADI':'BIÇAK KISALDI', tur); }
+  if (e.bicak){ D.bicak = Math.max(-2, Math.min(4, D.bicak + e.bicak*adet)); D.bicakSn = D.bicak===0 ? 0 : Math.min(AYAR.BICAK_MAX_SN, (D.bicakSn||0) + AYAR.BICAK_SN*adet); bildir(`${ad} ${hd.ikon} bıçağı ${e.bicak>0?'uzattı':'kısalttı'}`, tur); ucur(e.bicak>0?'BIÇAK UZADI':'BIÇAK KISALDI', tur); }
   hediyeSesi(hd);
 }
 
@@ -871,6 +943,7 @@ window.hediyeGeldi = function(kullanici, hediyeAdi, adet=1, giftId){
 window.begeniGeldi = function(kullanici, sayi=1){
   const hd = HEDIYELER.find(h=>h.tur==='begeni'); if (!hd) return;
   D.begeniBirikim += sayi;
+  miniGeldi(kullanici);
   const kez = Math.floor(D.begeniBirikim/AYAR.BEGENI_ADIM);
   if (kez>0){ D.begeniBirikim -= kez*AYAR.BEGENI_ADIM; etkiUygula(hd, kullanici, kez); }
 };
