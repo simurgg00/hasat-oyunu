@@ -1,0 +1,12 @@
+{
+  "name": "hasat-oyunu",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "^4.21.0",
+    "socket.io": "^4.8.0",
+    "tiktok-live-connector": "^2.0.3"
+  },
+  "engines": { "node": ">=18" }
+}
