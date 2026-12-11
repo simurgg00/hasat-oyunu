@@ -74,18 +74,44 @@ body{display:flex;align-items:center;justify-content:center}
 #test button.sag{background:#cfe9ff}#test button.ozel{background:#ffe08a}
 .hed .et.kirmizi{color:#fff;-webkit-text-stroke:0;background:#c4141b;border:.4cqw solid #fff;border-radius:2cqw;padding:.6cqw 1.6cqw;text-shadow:0 .3cqw 0 rgba(0,0,0,.4)}
 #oyun,#mod{font-weight:800}
+#mod{width:8cqw;height:8cqw;padding:0;border:0;border-radius:50%;font-size:4cqw;background:rgba(0,0,0,.25);opacity:.35}
+#mod.manuel{background:rgba(0,0,0,.25)}
+.kolon{top:32cqh;gap:.4cqh}
+#cagri{font-size:4.2cqw;white-space:nowrap;color:#fff;background:#e4161e;border:.6cqw solid #ffe14a;border-radius:5cqw;padding:.8cqw 2.4cqw;margin-bottom:1cqw;box-shadow:0 0 3cqw #ffe14a;animation:nabiz .6s infinite alternate}
+#bildirim{top:35cqh}
+#durbtn{position:absolute;bottom:1.6cqh;left:61%;width:8cqw;height:8cqw;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:4cqw;opacity:.35}
+#durbtn.acik{opacity:1;background:#d01b22}
+#orta{display:flex;gap:5cqw;margin-top:1cqw}
+#orta .hed{flex-direction:row;align-items:center;gap:1.6cqw}
+#bildirim{top:41cqh}
+#ust{top:.8cqh}
+#cagri{margin-bottom:0}
+#ust .baslik{font-size:5.4cqw}
+#kalan{font-size:13cqw}
+#satir{margin-top:0}
+.chip{padding:.2cqw 2cqw;gap:1.2cqw}
+.chip .t{font-size:3.2cqw}
+#yildiz{font-size:3.8cqw}
+.bar{width:15cqw;height:2.4cqw}
+#orta{margin-top:.8cqw;gap:3cqw}
+#orta .hed{background:#d01b22;border:.5cqw solid #ffe14a;border-radius:4cqw;padding:.5cqw 2.4cqw;box-shadow:0 .6cqw 1.2cqw rgba(0,0,0,.35)}
+#orta .hed .ad,#orta .hed .et{font-size:4cqw;-webkit-text-stroke:0}
+#orta .hed .et{color:#ffe14a}
+#durumlar{margin-top:.6cqw;max-width:60cqw}
 </style>
 </head>
 <body>
 <div id="oyun">
   <canvas id="sahne"></canvas>
   <div id="ust">
+    <div id="cagri">👍 BEĞEN, BİÇERDÖVERİN TARLAYA GELSİN! 🚜</div>
     <div class="baslik t">KALAN EKİN</div>
     <div id="kalan" class="t">1.000.000</div>
     <div id="satir">
       <div class="chip"><span class="t">WIN</span><span id="yildiz"></span></div>
       <div class="chip"><span class="t" id="depoyazi">DEPO %0</span><div class="bar" id="depobarkutu"><i id="depobar"></i></div></div>
     </div>
+    <div id="orta"></div>
     <div id="durumlar"></div>
   </div>
   <div id="solk" class="kolon"></div>
@@ -96,9 +122,9 @@ body{display:flex;align-items:center;justify-content:center}
     <circle r="42" fill="none" stroke="#222" stroke-width="11"/><circle r="42" fill="none" stroke="#555" stroke-width="5"/>
     <path d="M-40 4 L-10 4 L-6 14 L6 14 L10 4 L40 4" stroke="#222" stroke-width="9" fill="none" stroke-linejoin="round"/>
     <circle r="11" fill="#e8611a" stroke="#222" stroke-width="4"/><rect x="-4" y="-48" width="8" height="10" rx="2" fill="#ff3b30"/></g></svg>
-  <div id="cagri" class="t" style="position:absolute;left:0;right:0;bottom:9cqh;text-align:center;font-size:5cqw;line-height:1.25;pointer-events:none">👍 BEĞEN,<br>BİÇERDÖVERİN TARLAYA GELSİN! 🚜</div>
-  <button id="mod">🤖 OTOMATİK</button>
+  <button id="mod" title="Otomatik / Yayıncı">🤖</button>
   <div id="afis"><div class="b1 t" id="afis1"></div><div class="b2 t" id="afis2"></div></div>
+  <button id="durbtn" title="Durdur / Devam">⏸</button>
   <button id="ayarbtn" title="Test">⚙</button>
   <button id="tambtn" title="Tam ekran">⛶</button>
   <div id="test"></div>
@@ -156,6 +182,7 @@ const RES = {
 const HEDIYELER = [
   // SOL — biçerdöverin İŞİNİ ZORLAŞTIRAN taraf
   {taraf:'sol', tur:'takip',  etiket:'TAKİP',  deger:'+500',  ikon:'➕', etki:{ekin:+500}},
+  {taraf:'sol', tur:'begeni', etiket:AYAR.BEGENI_ADIM+' BEĞENİ', deger:'+500', ikon:'👍', etki:{ekin:+500}},
   {taraf:'sol', isimler:['rose','gül'], id:5655, resim:RES.gul,                    deger:'+5000',        ikon:'🌹', etki:{ekin:+5000}},
   {taraf:'sol', isimler:['ice cream cone','dondurma','dondurma külahı'], resim:RES.dondurma,     deger:'MOTOR DUR',    ikon:'🍦', etki:{motor:true}},
   {taraf:'sol', isimler:['coffee','tea','çay','türk kahvesi'], resim:RES.kahve,            deger:'BIÇAK KISALT', ikon:'☕', etki:{bicak:-1}},
@@ -163,7 +190,6 @@ const HEDIYELER = [
   {taraf:'sol', isimler:['bouquet','flower bouquet','buket'], resim:RES.buket, deger:'+25 BİN',   ikon:'💐', etki:{ekin:+25000}},
   {taraf:'sol', isimler:['star','yıldız','küçük yıldız','little star'], resim:RES.yildiz,                 deger:'−1 WIN',       ikon:'⭐', etki:{win:-1}},
   // SAĞ — biçerdövere YARDIM EDEN taraf
-  {taraf:'sag', tur:'begeni', etiket:AYAR.BEGENI_ADIM+' BEĞENİ', deger:'−500', ikon:'👍', etki:{ekin:-500}},
   {taraf:'sag', isimler:['tiktok'], id:5269, resim:RES.tiktok,                        deger:'−5000',        ikon:'🎵', etki:{ekin:-5000}},
   {taraf:'sag', isimler:['gg'], resim:RES.gg,                            deger:'TURBO',        ikon:'🚀', etki:{turbo:true}},
   {taraf:'sag', isimler:['finger heart','parmak kalp'], resim:RES.parmakkalp,    deger:'BIÇAK UZAT',   ikon:'🫰', etki:{bicak:+1}},
@@ -177,7 +203,7 @@ const HEDIYELER = [
    ========================================================= */
 const $ = id => document.getElementById(id);
 const oyunEl = $('oyun'), cv = $('sahne'), ctx = cv.getContext('2d');
-const W = 720, CX = W/2, F = 670, NEAR = 0.6, CAM_BACK = 9, CAM_H = 10;
+const W = 720, CX = W/2, F = 540, NEAR = 0.6, CAM_BACK = 9, CAM_H = 10;
 let H = 1280, CY, HY, CP, SP, q = 1;
 
 function boyutla(){
@@ -411,19 +437,21 @@ function otoPilot(dt){
 const miniler = [];
 const MINI_RENK = [[46,134,222],[232,65,60],[142,68,173],[39,174,96],[255,105,180],[0,184,196]];
 let miniSira = 0;
+const miniSirada = []; // yer yoksa bekleyenler
 function miniGeldi(kim){
   const ad = String(kim||'Biri');
   const eski = miniler.find(m=>m.ad===ad);
   if (eski){ eski.t = AYAR.MINI_SN; return; }
-  if (miniler.length >= AYAR.MINI_MAX) return;
+  if (miniler.length >= AYAR.MINI_MAX){ if (!miniSirada.includes(ad)) miniSirada.push(ad); return; }
   // kamerada görünsün diye büyük biçerdöverin önünde, yanlarda doğar
-  const on = 4 + Math.random()*7, yan = (miniSira%2 ? 1 : -1)*(2.8 + Math.random()*1.5), c=Math.cos(T.a), n=Math.sin(T.a);
+  const on = 5 + Math.random()*9, yan = (miniSira%2 ? 1 : -1)*(4.5 + Math.random()*2.5), c=Math.cos(T.a), n=Math.sin(T.a);
   const ic = v => Math.max(.6, Math.min(G-.6, v));
-  miniler.push({ad, x:ic(T.x+c*on-n*yan), y:ic(T.y+n*on+c*yan), a:T.a+(Math.random()-.5)*.7,
+  miniler.push({ad, x:ic(T.x+c*on-n*yan), y:ic(T.y+n*on+c*yan), a:T.a+Math.sign(yan)*.2+(Math.random()-.5)*.4,
     t:AYAR.MINI_SN, kare:AYAR.MINI_KARE, ara:.8, renk:MINI_RENK[miniSira++%MINI_RENK.length]});
 }
 function miniGuncelle(dt){
   if (D.afis>0) return;
+  while (miniSirada.length && miniler.length < AYAR.MINI_MAX) miniGeldi(miniSirada.shift());
   for (let k=miniler.length-1;k>=0;k--){
     const m=miniler[k]; m.t-=dt; m.ara-=dt;
     if (m.t<=0){ miniler.splice(k,1); continue; }
@@ -799,7 +827,7 @@ function kolonlariKur(){
     el.innerHTML = hd.etiket
       ? `<div class="ad t">${hd.etiket}</div><div class="et t">${hd.deger}</div>`
       : `<div class="ikon">${ikon}</div><div class="et t ${hd.kirmizi?'kirmizi':''}">${hd.deger}</div>`;
-    $(hd.taraf==='sol'?'solk':'sagk').appendChild(el); hedEl.set(hd, el);
+    $(hd.etiket ? 'orta' : hd.taraf==='sol'?'solk':'sagk').appendChild(el); hedEl.set(hd, el);
   }
 }
 function bildir(t, tur){
@@ -907,9 +935,10 @@ function yeniTarla(){
   for (const g of bekleyen.splice(0)) etkiUygula(...g);
 }
 
+let durdu = false;
 const bekleyen = [];   // kazanma yazısı ekrandayken gelen hediyeler
 function etkiUygula(hd, kim, adet){
-  if (D.afis>0){ bekleyen.push([hd, kim, adet]); bildir(`${kim||'Biri'} ${hd.ikon} yeni tarlada sayılacak`); return; }
+  if (durdu || D.afis>0){ bekleyen.push([hd, kim, adet]); bildir(`${kim||'Biri'} ${hd.ikon} ${durdu?'devam edince':'yeni tarlada'} sayılacak`); return; }
   adet = Math.max(1, Math.min(adet|0 || 1, 500));
   const e = hd.etki, ad = kim || 'Biri', tur = hd.taraf==='sag' ? 'iyi' : 'kotu';
   const el = hedEl.get(hd); if (el){ el.classList.remove('vur'); void el.offsetWidth; el.classList.add('vur'); }
@@ -960,10 +989,8 @@ if (window.io){
 /* ---------- Sürme (dokunmatik + klavye) ---------- */
 function modAyarla(m, sessiz){
   manuel = m; if (m) sonDokunus = simdi; else { OTO.mod='temiz'; OTO.hedef=-1; girdi=0; }
-  $('mod').textContent = m ? '🕹️ YAYINCI SÜRÜYOR' : '🤖 OTOMATİK';
+  $('mod').textContent = m ? '🕹️' : '🤖';
   $('mod').classList.toggle('manuel', m); $('direksiyon').classList.toggle('acik', m);
-  if (!sessiz) bildir(m ? '🕹️ Direksiyon yayıncıda!' : '🤖 Otomatik pilot açıldı');
-  else if (!m) bildir('🤖 Otomatik pilota geçildi');
 }
 $('mod').addEventListener('click', e => { e.stopPropagation(); modAyarla(!manuel); });
 let tutan = null, basX = 0;
@@ -998,7 +1025,10 @@ function klavye(){
 (function(){
   const t = $('test');
   const kapat=document.createElement('button'); kapat.textContent='✖ KAPAT'; kapat.style.cssText='width:100%;position:sticky;top:0;background:#c4141b;color:#fff;font-size:4cqw'; kapat.onclick=()=>{ t.style.display='none'; }; t.appendChild(kapat);
+  const bg=document.createElement('button'); bg.className='ozel'; bg.textContent='👍 BEĞENİ AT (biçerdöver gelsin)'; bg.style.width='100%';
+  let deneme=0; bg.onclick=()=> begeniGeldi('Test '+(++deneme), AYAR.BEGENI_ADIM); t.appendChild(bg);
   for (const hd of HEDIYELER){
+    if (hd.tur==='begeni') continue;
     const b=document.createElement('button'); b.className=hd.taraf;
     b.textContent=`${hd.ikon} ${hd.deger}`;
     b.onclick=()=> hd.tur==='begeni' ? begeniGeldi('Test', AYAR.BEGENI_ADIM) : hd.tur==='takip' ? takipGeldi('Test') : etkiUygula(hd,'Test',1);
@@ -1039,12 +1069,21 @@ $('tambtn').onclick = e => {
 };
 uyanikKal();
 
+/* ---------- Durdur / Devam ---------- */
+$('durbtn').addEventListener('click', e => {
+  e.stopPropagation(); durdu = !durdu;
+  $('durbtn').textContent = durdu ? '▶' : '⏸'; $('durbtn').classList.toggle('acik', durdu);
+  if (ses) durdu ? ses.suspend() : ses.resume();
+  if (!durdu && D.afis<=0) for (const g of bekleyen.splice(0)) etkiUygula(...g);
+});
+
 /* ---------- Döngü ---------- */
 kolonlariKur(); yeniTarla(); boy.fill(1);
 let son = performance.now(), hudZ = 0;
 function dongu(n){
   const dt = Math.min(0.05, (n-son)/1000); son = n;
-  klavye(); guncelle(dt); ciz(); motorGuncelle(dt);
+  if (!durdu){ klavye(); guncelle(dt); motorGuncelle(dt); }
+  ciz();
   hudZ += dt; if (hudZ > 0.08){ hudZ = 0; hudGuncelle(); }
   requestAnimationFrame(dongu);
 }
